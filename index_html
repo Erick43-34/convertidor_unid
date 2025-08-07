@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Convertidor Compacto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.22);
+    width: 600px;
+    max-width: 100%;
+    padding: 25px 40px 20px 40px;
+    color: #222;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  h1 {
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    font-size: 1.3rem;
+    background: linear-gradient(90deg, #FF6B6B, #FFD93D);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  label {
+    font-weight: 600;
+    display: block;
+    font-size: 0.95rem;
+    color: #444;
+    text-align: left;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 15px;
+    border: 2px solid #00c6ff;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    outline: none;
+  }
+  select:hover, input[type="number"]:hover,
+  select:focus, input[type="number"]:focus {
+    border-color: #ff6b6b;
+  }
+
+  #resultado {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #222;
+    min-height: 45px;
+    transition: color 0.4s ease;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 650px) {
+    .container {
+      width: 100%;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 1.1rem;
+    }
+    #resultado {
+      font-size: 1rem;
+      margin-top: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Convertidor Compacto</h1>
+
+    <div class="form-group">
+      <label for="categoria">Categoría</label>
+      <select id="categoria" onchange="actualizarUnidades()">
+        <option value="peso">Peso</option>
+        <option value="altura">Altura</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="origen">Unidad de Origen</label>
+      <select id="origen"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="destino">Unidad de Destino</label>
+      <select id="destino"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="cantidad">Cantidad</label>
+      <input type="number" id="cantidad" placeholder="Ingresa la cantidad" min="0" step="any" />
+    </div>
+
+    <div id="resultado"></div>
+  </div>
+
+<script>
+  const unidades = {
+    peso: {
+      kg: "Kilogramos (kg)",
+      lb: "Libras (lb)",
+      g: "Gramos (g)",
+      oz: "Onzas (oz)",
+      t: "Toneladas (t)"
+    },
+    altura: {
+      m: "Metros (m)",
+      cm: "Centímetros (cm)",
+      mm: "Milímetros (mm)",
+      ft: "Pies (ft)",
+      in: "Pulgadas (in)"
+    }
+  };
+
+  const factoresPesoKg = {
+    kg: 1,
+    lb: 0.453592,
+    g: 0.001,
+    oz: 0.0283495,
+    t: 1000
+  };
+
+  const factoresAlturaM = {
+    m: 1,
+    cm: 0.01,
+    mm: 0.001,
+    ft: 0.3048,
+    in: 0.0254
+  };
+
+  const categoriaSelect = document.getElementById('categoria');
+  const origenSelect = document.getElementById('origen');
+  const destinoSelect = document.getElementById('destino');
+  const cantidadInput = document.getElementById('cantidad');
+  const resultadoDiv = document.getElementById('resultado');
+
+  function actualizarUnidades() {
+    const cat = categoriaSelect.value;
+    origenSelect.innerHTML = '';
+    destinoSelect.innerHTML = '';
+    for (const key in unidades[cat]) {
+      const option1 = document.createElement('option');
+      option1.value = key;
+      option1.textContent = unidades[cat][key];
+      origenSelect.appendChild(option1);
+
+      const option2 = document.createElement('option');
+      option2.value = key;
+      option2.textContent = unidades[cat][key];
+      destinoSelect.appendChild(option2);
+    }
+  }
+
+  function convertir() {
+    const cat = categoriaSelect.value;
+    const origen = origenSelect.value;
+    const destino = destinoSelect.value;
+    const cantidad = parseFloat(cantidadInput.value);
+
+    if (isNaN(cantidad) || cantidad < 0) {
+      resultadoDiv.style.color = 'red';
+      resultadoDiv.textContent = "Por favor ingresa una cantidad válida.";
+      return;
+    }
+
+    let resultado = null;
+    if (cat === 'peso') {
+      let enKg = cantidad * factoresPesoKg[origen];
+      resultado = enKg / factoresPesoKg[destino];
+    } else if (cat === 'altura') {
+      let enM = cantidad * factoresAlturaM[origen];
+      resultado = enM / factoresAlturaM[destino];
+    }
+
+    resultadoDiv.style.color = '#222';
+    resultadoDiv.textContent = `La respuesta es: ${resultado.toFixed(4)} ${unidades[cat][destino]}`;
+  }
+
+  // Ejecutar conversión cuando se presione Enter en input cantidad
+  cantidadInput.addEventListener('keydown', function(event) {
+    if(event.key === 'Enter') {
+      convertir();
+    }
+  });
+
+  actualizarUnidades();
+</script>
+</body>
+</html>
